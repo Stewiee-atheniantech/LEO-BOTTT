@@ -24,6 +24,7 @@ from datetime import datetime, timezone
 import discord
 from discord import app_commands
 from discord.ext import commands, tasks
+from aiohttp import web
 
 from common.database import SessionLocal, init_db
 from common import models
@@ -35,6 +36,19 @@ intents = discord.Intents.default()
 intents.message_content = True
 
 bot = commands.Bot(command_prefix="!", intents=intents)
+
+
+async def start_health_server():
+    """Tiny HTTP server so Render detects an open port (free tier requirement)."""
+    app = web.Application()
+    app.router.add_get("/", lambda r: web.Response(text="OK"))
+    app.router.add_get("/health", lambda r: web.Response(text="OK"))
+    runner = web.AppRunner(app)
+    await runner.setup()
+    port = int(os.environ.get("PORT", 10000))
+    site = web.TCPSite(runner, "0.0.0.0", port)
+    await site.start()
+    print(f"[WEB] Health server listening on port {port}")
 
 
 # ---------------------------------------------------------------------------
@@ -61,6 +75,7 @@ async def on_ready():
     init_db()
     if not notify_new_clicks.is_running():
         notify_new_clicks.start()
+    asyncio.create_task(start_health_server())
 
 
 # ---------------------------------------------------------------------------
