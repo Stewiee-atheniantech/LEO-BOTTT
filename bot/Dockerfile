@@ -17,4 +17,4 @@ RUN pip install --no-cache-dir --upgrade pip && \
 COPY . .
 
 # Run the Discord bot
-CMD ["python", "bot/main.py"]
+CMD ["python", "/app/bot/main.py"]
