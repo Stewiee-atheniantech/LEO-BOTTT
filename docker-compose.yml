@@ -1,0 +1,55 @@
+version: "3.8"
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: tracker
+      POSTGRES_PASSWORD: tracker
+      POSTGRES_DB: tracker
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  api:
+    build:
+      context: ..
+      dockerfile: email-tracker/api/Dockerfile
+    environment:
+      - DATABASE_URL=postgresql://tracker:tracker@postgres:5432/tracker
+      - DISCORD_TOKEN=${DISCORD_TOKEN}
+      - DISCORD_NOTIFICATION_CHANNEL_ID=${DISCORD_NOTIFICATION_CHANNEL_ID}
+      - SMTP_HOST=${SMTP_HOST}
+      - SMTP_PORT=${SMTP_PORT}
+      - SMTP_USER=${SMTP_USER}
+      - SMTP_PASSWORD=${SMTP_PASSWORD}
+      - SMTP_FROM=${SMTP_FROM}
+      - TRACKING_BASE_URL=https://adanigas.org/t
+      - DESTINATION_URL=https://adanigas.org/Report_Phishing/
+    ports:
+      - "8000:8000"
+    depends_on:
+      - postgres
+
+  bot:
+    build:
+      context: ..
+      dockerfile: email-tracker/bot/Dockerfile
+    environment:
+      - DATABASE_URL=postgresql://tracker:tracker@postgres:5432/tracker
+      - DISCORD_TOKEN=${DISCORD_TOKEN}
+      - DISCORD_NOTIFICATION_CHANNEL_ID=${DISCORD_NOTIFICATION_CHANNEL_ID}
+      - SMTP_HOST=${SMTP_HOST}
+      - SMTP_PORT=${SMTP_PORT}
+      - SMTP_USER=${SMTP_USER}
+      - SMTP_PASSWORD=${SMTP_PASSWORD}
+      - SMTP_FROM=${SMTP_FROM}
+      - TRACKING_BASE_URL=https://adanigas.org/t
+      - DESTINATION_URL=https://adanigas.org/Report_Phishing/
+    depends_on:
+      - postgres
+      - api
+
+volumes:
+  postgres_data:

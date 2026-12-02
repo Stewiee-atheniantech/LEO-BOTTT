@@ -1,0 +1,16 @@
+[build]
+  builder = "docker"
+
+[deploy]
+  healthcheckPath = "/health"
+  healthcheckTimeout = 100
+  restartPolicyType = "on_failure"
+  restartPolicyMaxRetries = 10
+
+[services]
+
+  # Note: On Railway, create two services from this repo:
+  # 1. tracking-api  -> Dockerfile: email-tracker/api/Dockerfile
+  # 2. discord-bot   -> Dockerfile: email-tracker/bot/Dockerfile
+  # Then add the Railway PostgreSQL plugin and link it to both services.
+  # Copy environment variables from .env.example into each service.
